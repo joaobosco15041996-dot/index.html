@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Estúdio 8 Pistas</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #181b24;
+      --panel-2: #202430;
+      --border: #2c3140;
+      --text: #f3f5f8;
+      --muted: #9aa2b6;
+      --accent: #3b82f6;
+      --rec: #ef4444;
+      --play: #22c55e;
+      --solo: #eab308;
+      --mute: #f97316;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 17, 23, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .clock {
+      font-variant-numeric: tabular-nums;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: var(--panel);
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .transport {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-play.active {
+      background: var(--play);
+      border-color: var(--play);
+      color: #06210f;
+    }
+
+    .btn-rec.active {
+      background: var(--rec);
+      border-color: var(--rec);
+      color: #fff;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    .metronome-bar {
+      margin: 12px 14px 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .metro-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .metro-group label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input[type="number"] {
+      width: 68px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .beat-led {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #334155;
+      transition: background 0.06s;
+    }
+
+    .beat-led.flash {
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    .tracks {
+      padding: 12px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .track {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .track.armed {
+      border-color: var(--rec);
+    }
+
+    .track-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .track-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .track-status {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .track-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .track-controls button {
+      padding: 8px 6px;
+      font-size: 0.8rem;
+    }
+
+    .arm-btn.armed {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--rec);
+      color: #fca5a5;
+    }
+
+    .mute-btn.active {
+      background: rgba(249, 115, 22, 0.25);
+      border-color: var(--mute);
+      color: #fdba74;
+    }
+
+    .solo-btn.active {
+      background: rgba(234, 179, 8, 0.25);
+      border-color: var(--solo);
+      color: #fde047;
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vol-row span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-width: 66px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .hint {
+      margin: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <h1>Estúdio Multipista (8 Canais)</h1>
+      <div class="clock" id="clock">00:00.0</div>
+    </div>
+    <div class="transport">
+      <button id="playBtn" class="btn-play">▶ Play</button>
+      <button id="stopBtn">⏹ Parar</button>
+      <button id="recBtn" class="btn-rec">● Gravar</button>
+      <button id="exportBtn" disabled>⬇ WAV</button>
+    </div>
+  </header>
+
+  <div class="metronome-bar">
+    <div class="metro-group">
+      <button id="metroToggleBtn">Metrônomo: OFF</button>
+      <div class="beat-led" id="beatLed"></div>
+    </div>
+    <div class="metro-group">
+      <label for="bpmInput">BPM</label>
+      <input type="number" id="bpmInput" min="40" max="220" value="90" />
+    </div>
+  </div>
+
+  <div class="tracks" id="tracksContainer"></div>
+
+  <div class="hint">
+    <strong>Como usar:</strong> toque em <strong>Armar</strong> na pista desejada (ex.: Pista 1), aperte <strong>● Gravar</strong> e fale/toque. Ao gravar a Pista 2, ela toca junto com o que já foi gravado na Pista 1. Use fone de ouvido para evitar retorno de som no microfone.
+  </div>
+
+  <script>
+    const NUM_TRACKS = 8;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    let isPlaying = false;
+    let isRecording = false;
+    let startTimeCtx = 0;
+    let playheadOffset = 0;
+    let rafId = null;
+
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recStartOffset = 0;
+    let activeSources = [];
+
+    // Metrônomo
+    let metroEnabled = false;
+    let metroTimer = null;
+    let nextBeatTime = 0;
+
+    const tracks = Array.from({ length: NUM_TRACKS }, (_, i) => ({
+      index: i,
+      name: `Pista ${i + 1}`,
+      buffer: null,
+      volume: 0.85,
+      muted: false,
+      solo: false,
+      armed: i === 0
+    }));
+
+    const tracksContainer = document.getElementById("tracksContainer");
+    const clockEl = document.getElementById("clock");
+    const playBtn = document.getElementById("playBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const recBtn = document.getElementById("recBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const metroToggleBtn = document.getElementById("metroToggleBtn");
+    const bpmInput = document.getElementById("bpmInput");
+    const beatLed = document.getElementById("beatLed");
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new AudioCtx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function formatTime(sec) {
+      const clamped = Math.max(0, sec);
+      const mins = Math.floor(clamped / 60);
+      const rem = clamped % 60;
+      return `${String(mins).padStart(2, "0")}:${rem.toFixed(1).padStart(4, "0")}`;
+    }
+
+    function hasAnySolo() {
+      return tracks.some(t => t.solo);
+    }
+
+    function shouldTrackPlay(track) {
+      if (!track.buffer) return false;
+      if (hasAnySolo()) return track.solo;
+      return !track.muted;
+    }
+
+    function renderTracks() {
+      tracksContainer.innerHTML = "";
+      tracks.forEach(track => {
+        const el = document.createElement("div");
+        el.className = `track ${track.armed ? "armed" : ""}`;
+        el.innerHTML = `
+          <div class="track-head">
+            <span class="track-title">${track.name}</span>
+            <span class="track-status" id="status-${track.index}">
+              ${track.buffer ? `Áudio (${track.buffer.duration.toFixed(1)}s)` : "Vazia"}
+            </span>
+          </div>
+          <div class="track-controls">
+            <button class="arm-btn ${track.armed ? "armed" : ""}" data-act="arm" data-id="${track.index}">
+              ${track.armed ? "● Armada" : "Armar"}
+            </button>
+            <button class="mute-btn ${track.muted ? "active" : ""}" data-act="mute" data-id="${track.index}">
+              Mute
+            </button>
+            <button class="solo-btn ${track.solo ? "active" : ""}" data-act="solo" data-id="${track.index}">
+              Solo
+            </button>
+            <button data-act="clear" data-id="${track.index}" ${!track.buffer ? "disabled" : ""}>
+              Limpar
+            </button>
+          </div>
+          <div class="vol-row">
+            <span id="volLabel-${track.index}">Vol: ${Math.round(track.volume * 100)}%</span>
+            <input type="range" min="0" max="1.2" step="0.01" value="${track.volume}" data-act="vol" data-id="${track.index}" />
+          </div>
+        `;
+        tracksContainer.appendChild(el);
+      });
+
+      const anyAudio = tracks.some(t => t.buffer !== null);
+      exportBtn.disabled = !anyAudio || isRecording;
+    }
+
+    tracksContainer.addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const act = btn.dataset.act;
+      const track = tracks[id];
+      if (!track) return;
+
+      if (act === "arm") {
+        tracks.forEach(t => (t.armed = t.index === id));
+        renderTracks();
+      } else if (act === "mute") {
+        track.muted = !track.muted;
+        renderTracks();
+      } else if (act === "solo") {
+        track.solo = !track.solo;
+        renderTracks();
+      } else if (act === "clear") {
+        track.buffer = null;
+        renderTracks();
+      }
+    });
+
+    tracksContainer.addEventListener("input", e => {
+      if (e.target.dataset.act === "vol") {
+        const id = Number(e.target.dataset.id);
+        const val = Number(e.target.value);
+        tracks[id].volume = val;
+        document.getElementById(`volLabel-${id}`).textContent = `Vol: ${Math.round(val * 100)}%`;
+      }
+    });
+
+    function stopSources() {
+      activeSources.forEach(src => {
+        try { src.stop(); } catch (_) {}
+      });
+      activeSources = [];
+    }
+
+    function scheduleMetronomeTick(time) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.frequency.value = 1000;
+      gain.gain.setValueAtTime(0.18, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.065);
+
+      const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+      setTimeout(() => {
+        beatLed.classList.add("flash");
+        setTimeout(() => beatLed.classList.remove("flash"), 80);
+      }, delayMs);
+    }
+
+    function startMetronomeLoop() {
+      stopMetronomeLoop();
+      if (!metroEnabled) return;
+      nextBeatTime = audioCtx.currentTime + 0.05;
+      metroTimer = setInterval(() => {
+        const bpm = Math.min(220, Math.max(40, Number(bpmInput.value) || 90));
+        const spb = 60 / bpm;
+        while (nextBeatTime < audioCtx.currentTime + 0.15) {
+          scheduleMetronomeTick(nextBeatTime);
+          nextBeatTime += spb;
+        }
+      }, 40);
+    }
+
+    function stopMetronomeLoop() {
+      if (metroTimer) {
+        clearInterval(metroTimer);
+        metroTimer = null;
+      }
+    }
+
+    metroToggleBtn.addEventListener("click", () => {
+      ensureAudioContext();
+      metroEnabled = !metroEnabled;
+      metroToggleBtn.textContent = `Metrônomo: ${metroEnabled ? "ON" : "OFF"}`;
+      if (isPlaying || isRecording) {
+        metroEnabled ? startMetronomeLoop() : stopMetronomeLoop();
+      }
+    });
+
+    function startPlayback(fromOffset = 0) {
+      ensureAudioContext();
+      stopSources();
+      playheadOffset = fromOffset;
+      startTimeCtx = audioCtx.currentTime;
+      isPlaying = true;
+      playBtn.classList.add("active");
+
+      tracks.forEach(track => {
+        if (!shouldTrackPlay(track)) return;
+        if (fromOffset >= track.buffer.duration) return;
+
+        const src = audioCtx.createBufferSource();
+        const gain = audioCtx.createGain();
+        src.buffer = track.buffer;
+        gain.gain.value = track.volume;
+        src.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const startWhen = audioCtx.currentTime + 0.02;
+        src.start(startWhen, fromOffset);
+        activeSources.push(src);
+      });
+
+      if (metroEnabled) startMetronomeLoop();
+      updateClockLoop();
+    }
+
+    function stopAll() {
+      if (isRecording && mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      isRecording = false;
+      isPlaying = false;
+      recBtn.classList.remove("active");
+      playBtn.classList.remove("active");
+      stopSources();
+      stopMetronomeLoop();
+      if (rafId) cancelAnimationFrame(rafId);
+      playheadOffset = 0;
+      clockEl.textContent = formatTime(0);
+      renderTracks();
+    }
+
+    function getCurrentPosition() {
+      if (!isPlaying || !audioCtx) return playheadOffset;
+      return playheadOffset + (audioCtx.currentTime - startTimeCtx);
+    }
+
+    function updateClockLoop() {
+      if (!isPlaying) return;
+      clockEl.textContent = formatTime(getCurrentPosition());
+      rafId = requestAnimationFrame(updateClockLoop);
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (isRecording) return;
+      if (isPlaying) {
+        playheadOffset = getCurrentPosition();
+        isPlaying = false;
+        playBtn.classList.remove("active");
+        stopSources();
+        stopMetronomeLoop();
+        if (rafId) cancelAnimationFrame(rafId);
+      } else {
+        startPlayback(playheadOffset);
+      }
+    });
+
+    stopBtn.addEventListener("click", stopAll);
+
+    recBtn.addEventListener("click", async () => {
+      if (isRecording) {
+        stopAll();
+        return;
+      }
+
+      const armedTrack = tracks.find(t => t.armed);
+      if (!armedTrack) {
+        alert("Selecione uma pista para armar a gravação.");
+        return;
+      }
+
+      try {
+        ensureAudioContext();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: false
+          }
+        });
+
+        recChunks = [];
+        recStartOffset = isPlaying ? getCurrentPosition() : playheadOffset;
+
+        if (!isPlaying) {
+          startPlayback(recStartOffset);
+        }
+
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) recChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const arrayBuf = await blob.arrayBuffer();
+          const recordedBuffer = await audioCtx.decodeAudioData(arrayBuf);
+
+          // Combina áudio existente com o novo trecho na posição atual
+          const totalLen = Math.max(
+            armedTrack.buffer ? armedTrack.buffer.length : 0,
+            Math.floor(recStartOffset * audioCtx.sampleRate) + recordedBuffer.length
+          );
+
+          const outBuffer = audioCtx.createBuffer(1, Math.max(1, totalLen), audioCtx.sampleRate);
+          const outData = outBuffer.getChannelData(0);
+
+          if (armedTrack.buffer) {
+            const oldData = armedTrack.buffer.getChannelData(0);
+            outData.set(oldData.subarray(0, Math.min(oldData.length, outData.length)));
+          }
+
+          const newData = recordedBuffer.getChannelData(0);
+          const offsetSamples = Math.floor(recStartOffset * audioCtx.sampleRate);
+          for (let i = 0; i < newData.length && i + offsetSamples < outData.length; i++) {
+            outData[i + offsetSamples] = newData[i];
+          }
+
+          armedTrack.buffer = outBuffer;
+          renderTracks();
+        };
+
+        isRecording = true;
+        recBtn.classList.add("active");
+        mediaRecorder.start();
+        renderTracks();
+      } catch (err) {
+        alert("Não foi possível acessar o microfone. Verifique a permissão no aparelho.");
+      }
+    });
+
+    // Exportar mix final em WAV (16-bit PCM mono)
+    exportBtn.addEventListener("click", () => {
+      const activeTracks = tracks.filter(t => shouldTrackPlay(t));
+      if (!activeTracks.length) {
+        alert("Nenhuma pista ativa com áudio para exportar.");
+        return;
+      }
+
+      const sr = audioCtx ? audioCtx.sampleRate : 44100;
+      const maxSamples = Math.max(...activeTracks.map(t => t.buffer.length));
+      const mix = new Float32Array(maxSamples);
+
+      activeTracks.forEach(t => {
+        const data = t.buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          mix[i] += data[i] * t.volume;
+        }
+      });
+
+      const wavBlob = encodeWAV(mix, sr);
+      const url = URL.createObjectURL(wavBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "mix-8-pistas.wav";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+
+    function encodeWAV(samples, sampleRate) {
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, samples.length * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        offset += 2;
+      }
+
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    renderTracks();
+  </script>
+</body>
+</html>
