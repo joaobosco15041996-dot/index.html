@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Estúdio 8 Pistas</title>
+  <title>Estúdio 8 Pistas - Timeline</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -17,6 +17,7 @@
       --play: #22c55e;
       --solo: #eab308;
       --mute: #f97316;
+      --clip: #2563eb;
     }
 
     * {
@@ -29,14 +30,14 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 40px;
+      padding-bottom: 48px;
     }
 
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(15, 17, 23, 0.94);
+      z-index: 30;
+      background: rgba(15, 17, 23, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 14px;
@@ -52,13 +53,13 @@
 
     h1 {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
     }
 
     .clock {
       font-variant-numeric: tabular-nums;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: #cbd5e1;
       background: var(--panel);
@@ -78,11 +79,11 @@
       background: var(--panel-2);
       color: var(--text);
       border-radius: 10px;
-      padding: 11px 8px;
-      font-size: 0.88rem;
+      padding: 10px 6px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
     }
 
     button:active {
@@ -112,8 +113,8 @@
       50% { opacity: 0.65; }
     }
 
-    .metronome-bar {
-      margin: 12px 14px 0;
+    .bar {
+      margin: 10px 14px 0;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -125,14 +126,15 @@
       gap: 10px;
     }
 
-    .metro-group {
+    .group {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .metro-group label {
-      font-size: 0.85rem;
+    .group label {
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
@@ -143,7 +145,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 8px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       text-align: center;
     }
 
@@ -152,7 +154,6 @@
       height: 12px;
       border-radius: 50%;
       background: #334155;
-      transition: background 0.06s;
     }
 
     .beat-led.flash {
@@ -188,24 +189,25 @@
 
     .track-title {
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
-    .track-status {
-      font-size: 0.78rem;
+    .track-meta {
+      font-size: 0.76rem;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .track-controls {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .track-controls button {
       padding: 8px 6px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
 
     .arm-btn.armed {
@@ -226,6 +228,88 @@
       color: #fde047;
     }
 
+    /* Linha do tempo visual da faixa */
+    .lane-wrap {
+      position: relative;
+      height: 54px;
+      background: #10131b;
+      border: 1px solid #282e3f;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 8px;
+      touch-action: none;
+    }
+
+    .lane-grid {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        to right,
+        rgba(148, 163, 184, 0.12) 0px,
+        rgba(148, 163, 184, 0.12) 1px,
+        transparent 1px,
+        transparent 40px
+      );
+      pointer-events: none;
+    }
+
+    .playhead-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #38bdf8;
+      z-index: 5;
+      pointer-events: none;
+      left: 0px;
+    }
+
+    .clip-box {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      background: rgba(37, 99, 235, 0.35);
+      border: 1.5px solid #60a5fa;
+      border-radius: 6px;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      z-index: 3;
+    }
+
+    .clip-box:active {
+      cursor: grabbing;
+      background: rgba(59, 130, 246, 0.5);
+    }
+
+    .clip-label {
+      position: relative;
+      z-index: 2;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #eff6ff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .nudge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .nudge-row button {
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      flex: 1;
+    }
+
     .vol-row {
       display: flex;
       align-items: center;
@@ -235,7 +319,7 @@
     .vol-row span {
       font-size: 0.78rem;
       color: var(--muted);
-      min-width: 66px;
+      min-width: 68px;
     }
 
     input[type="range"] {
@@ -258,7 +342,7 @@
 <body>
   <header>
     <div class="top-bar">
-      <h1>Estúdio Multipista (8 Canais)</h1>
+      <h1>Estúdio 8 Pistas - Timeline</h1>
       <div class="clock" id="clock">00:00.0</div>
     </div>
     <div class="transport">
@@ -269,21 +353,32 @@
     </div>
   </header>
 
-  <div class="metronome-bar">
-    <div class="metro-group">
+  <div class="bar">
+    <div class="group">
       <button id="metroToggleBtn">Metrônomo: OFF</button>
       <div class="beat-led" id="beatLed"></div>
     </div>
-    <div class="metro-group">
+    <div class="group">
       <label for="bpmInput">BPM</label>
       <input type="number" id="bpmInput" min="40" max="220" value="90" />
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="group">
+      <label for="zoomInput">Zoom (px/s)</label>
+      <input type="number" id="zoomInput" min="20" max="200" step="10" value="60" />
+    </div>
+    <div class="group">
+      <label for="compInput">Compensar atraso (ms)</label>
+      <input type="number" id="compInput" min="-1000" max="1000" step="10" value="120" />
     </div>
   </div>
 
   <div class="tracks" id="tracksContainer"></div>
 
   <div class="hint">
-    <strong>Como usar:</strong> toque em <strong>Armar</strong> na pista desejada (ex.: Pista 1), aperte <strong>● Gravar</strong> e fale/toque. Ao gravar a Pista 2, ela toca junto com o que já foi gravado na Pista 1. Use fone de ouvido para evitar retorno de som no microfone.
+    <strong>Como alinhar no tempo:</strong> cada faixa mostra um bloco azul na linha do tempo. Você pode <strong>arrastar o bloco com o dedo ou mouse</strong> para a esquerda/direita, ou usar os botões <strong>-100ms / -20ms / +20ms / +100ms</strong> para colocar a entrada da voz/instrumento no ponto exato.
   </div>
 
   <script>
@@ -302,15 +397,19 @@
     let recStartOffset = 0;
     let activeSources = [];
 
-    // Metrônomo
     let metroEnabled = false;
     let metroTimer = null;
     let nextBeatTime = 0;
 
+    let pxPerSec = 60;
+    let autoCompMs = 120;
+
+    // Cada pista guarda offsetSec (posição inicial da faixa na linha do tempo, em segundos)
     const tracks = Array.from({ length: NUM_TRACKS }, (_, i) => ({
       index: i,
       name: `Pista ${i + 1}`,
       buffer: null,
+      offsetSec: 0,
       volume: 0.85,
       muted: false,
       solo: false,
@@ -325,15 +424,13 @@
     const exportBtn = document.getElementById("exportBtn");
     const metroToggleBtn = document.getElementById("metroToggleBtn");
     const bpmInput = document.getElementById("bpmInput");
+    const zoomInput = document.getElementById("zoomInput");
+    const compInput = document.getElementById("compInput");
     const beatLed = document.getElementById("beatLed");
 
     function ensureAudioContext() {
-      if (!audioCtx) {
-        audioCtx = new AudioCtx();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
     function formatTime(sec) {
@@ -353,6 +450,37 @@
       return !track.muted;
     }
 
+    function updateClipVisual(track) {
+      const clipEl = document.getElementById(`clip-${track.index}`);
+      const metaEl = document.getElementById(`meta-${track.index}`);
+      if (!clipEl || !metaEl) return;
+
+      if (!track.buffer) {
+        clipEl.style.display = "none";
+        metaEl.textContent = "Vazia | Posição: 0.00s";
+        return;
+      }
+
+      clipEl.style.display = "flex";
+      const leftPx = Math.max(0, track.offsetSec * pxPerSec);
+      const widthPx = Math.max(24, track.buffer.duration * pxPerSec);
+      clipEl.style.left = `${leftPx}px`;
+      clipEl.style.width = `${widthPx}px`;
+      clipEl.querySelector(".clip-label").textContent =
+        `${track.name} (${track.buffer.duration.toFixed(1)}s)`;
+
+      metaEl.textContent =
+        `Início: ${track.offsetSec >= 0 ? "+" : ""}${track.offsetSec.toFixed(2)}s | Dur: ${track.buffer.duration.toFixed(1)}s`;
+    }
+
+    function updateAllPlayheads(posSec) {
+      const x = Math.max(0, posSec * pxPerSec);
+      for (let i = 0; i < NUM_TRACKS; i++) {
+        const line = document.getElementById(`head-${i}`);
+        if (line) line.style.left = `${x}px`;
+      }
+    }
+
     function renderTracks() {
       tracksContainer.innerHTML = "";
       tracks.forEach(track => {
@@ -361,9 +489,7 @@
         el.innerHTML = `
           <div class="track-head">
             <span class="track-title">${track.name}</span>
-            <span class="track-status" id="status-${track.index}">
-              ${track.buffer ? `Áudio (${track.buffer.duration.toFixed(1)}s)` : "Vazia"}
-            </span>
+            <span class="track-meta" id="meta-${track.index}">Vazia | Início: 0.00s</span>
           </div>
           <div class="track-controls">
             <button class="arm-btn ${track.armed ? "armed" : ""}" data-act="arm" data-id="${track.index}">
@@ -379,16 +505,88 @@
               Limpar
             </button>
           </div>
+          <div class="lane-wrap" id="lane-${track.index}" data-id="${track.index}">
+            <div class="lane-grid"></div>
+            <div class="playhead-line" id="head-${track.index}"></div>
+            <div class="clip-box" id="clip-${track.index}" data-id="${track.index}" style="display:none;">
+              <span class="clip-label"></span>
+            </div>
+          </div>
+          <div class="nudge-row">
+            <button data-act="nudge" data-id="${track.index}" data-ms="-100">-100ms</button>
+            <button data-act="nudge" data-id="${track.index}" data-ms="-20">-20ms</button>
+            <button data-act="nudge" data-id="${track.index}" data-ms="20">+20ms</button>
+            <button data-act="nudge" data-id="${track.index}" data-ms="100">+100ms</button>
+          </div>
           <div class="vol-row">
             <span id="volLabel-${track.index}">Vol: ${Math.round(track.volume * 100)}%</span>
             <input type="range" min="0" max="1.2" step="0.01" value="${track.volume}" data-act="vol" data-id="${track.index}" />
           </div>
         `;
         tracksContainer.appendChild(el);
+        updateClipVisual(track);
+        attachDragToClip(track);
+        attachSeekToLane(track);
       });
 
       const anyAudio = tracks.some(t => t.buffer !== null);
       exportBtn.disabled = !anyAudio || isRecording;
+      updateAllPlayheads(getCurrentPosition());
+    }
+
+    function attachDragToClip(track) {
+      const clip = document.getElementById(`clip-${track.index}`);
+      if (!clip) return;
+
+      let dragging = false;
+      let startX = 0;
+      let origOffset = 0;
+
+      const onPointerDown = e => {
+        if (!track.buffer || isRecording) return;
+        e.stopPropagation();
+        dragging = true;
+        startX = e.clientX;
+        origOffset = track.offsetSec;
+        clip.setPointerCapture(e.pointerId);
+      };
+
+      const onPointerMove = e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const deltaSec = dx / pxPerSec;
+        track.offsetSec = Math.max(-10, Number((origOffset + deltaSec).toFixed(3)));
+        updateClipVisual(track);
+      };
+
+      const onPointerUp = e => {
+        if (!dragging) return;
+        dragging = false;
+        try { clip.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (isPlaying) startPlayback(getCurrentPosition());
+      };
+
+      clip.addEventListener("pointerdown", onPointerDown);
+      clip.addEventListener("pointermove", onPointerMove);
+      clip.addEventListener("pointerup", onPointerUp);
+      clip.addEventListener("pointercancel", onPointerUp);
+    }
+
+    function attachSeekToLane(track) {
+      const lane = document.getElementById(`lane-${track.index}`);
+      if (!lane) return;
+
+      lane.addEventListener("click", e => {
+        if (e.target.closest(".clip-box")) return;
+        if (isRecording) return;
+        const rect = lane.getBoundingClientRect();
+        const clickX = Math.max(0, e.clientX - rect.left);
+        const newPos = clickX / pxPerSec;
+        playheadOffset = newPos;
+        clockEl.textContent = formatTime(newPos);
+        updateAllPlayheads(newPos);
+        if (isPlaying) startPlayback(newPos);
+      });
     }
 
     tracksContainer.addEventListener("click", e => {
@@ -410,7 +608,13 @@
         renderTracks();
       } else if (act === "clear") {
         track.buffer = null;
+        track.offsetSec = 0;
         renderTracks();
+      } else if (act === "nudge") {
+        const ms = Number(btn.dataset.ms) || 0;
+        track.offsetSec = Math.max(-10, Number((track.offsetSec + ms / 1000).toFixed(3)));
+        updateClipVisual(track);
+        if (isPlaying) startPlayback(getCurrentPosition());
       }
     });
 
@@ -421,6 +625,16 @@
         tracks[id].volume = val;
         document.getElementById(`volLabel-${id}`).textContent = `Vol: ${Math.round(val * 100)}%`;
       }
+    });
+
+    zoomInput.addEventListener("change", () => {
+      pxPerSec = Math.min(200, Math.max(20, Number(zoomInput.value) || 60));
+      tracks.forEach(updateClipVisual);
+      updateAllPlayheads(getCurrentPosition());
+    });
+
+    compInput.addEventListener("change", () => {
+      autoCompMs = Number(compInput.value) || 0;
     });
 
     function stopSources() {
@@ -486,9 +700,13 @@
       isPlaying = true;
       playBtn.classList.add("active");
 
+      const baseNow = audioCtx.currentTime + 0.02;
+
       tracks.forEach(track => {
         if (!shouldTrackPlay(track)) return;
-        if (fromOffset >= track.buffer.duration) return;
+        const clipStart = track.offsetSec;
+        const clipEnd = track.offsetSec + track.buffer.duration;
+        if (fromOffset >= clipEnd) return;
 
         const src = audioCtx.createBufferSource();
         const gain = audioCtx.createGain();
@@ -497,8 +715,14 @@
         src.connect(gain);
         gain.connect(audioCtx.destination);
 
-        const startWhen = audioCtx.currentTime + 0.02;
-        src.start(startWhen, fromOffset);
+        if (fromOffset < clipStart) {
+          const waitSec = clipStart - fromOffset;
+          src.start(baseNow + waitSec, 0);
+        } else {
+          const bufOffset = fromOffset - clipStart;
+          src.start(baseNow, bufOffset);
+        }
+
         activeSources.push(src);
       });
 
@@ -519,6 +743,7 @@
       if (rafId) cancelAnimationFrame(rafId);
       playheadOffset = 0;
       clockEl.textContent = formatTime(0);
+      updateAllPlayheads(0);
       renderTracks();
     }
 
@@ -529,7 +754,9 @@
 
     function updateClockLoop() {
       if (!isPlaying) return;
-      clockEl.textContent = formatTime(getCurrentPosition());
+      const pos = getCurrentPosition();
+      clockEl.textContent = formatTime(pos);
+      updateAllPlayheads(pos);
       rafId = requestAnimationFrame(updateClockLoop);
     }
 
@@ -589,27 +816,12 @@
           const arrayBuf = await blob.arrayBuffer();
           const recordedBuffer = await audioCtx.decodeAudioData(arrayBuf);
 
-          // Combina áudio existente com o novo trecho na posição atual
-          const totalLen = Math.max(
-            armedTrack.buffer ? armedTrack.buffer.length : 0,
-            Math.floor(recStartOffset * audioCtx.sampleRate) + recordedBuffer.length
+          armedTrack.buffer = recordedBuffer;
+          // Aplica compensação inicial e permite mover livremente depois
+          armedTrack.offsetSec = Math.max(
+            0,
+            Number((recStartOffset - autoCompMs / 1000).toFixed(3))
           );
-
-          const outBuffer = audioCtx.createBuffer(1, Math.max(1, totalLen), audioCtx.sampleRate);
-          const outData = outBuffer.getChannelData(0);
-
-          if (armedTrack.buffer) {
-            const oldData = armedTrack.buffer.getChannelData(0);
-            outData.set(oldData.subarray(0, Math.min(oldData.length, outData.length)));
-          }
-
-          const newData = recordedBuffer.getChannelData(0);
-          const offsetSamples = Math.floor(recStartOffset * audioCtx.sampleRate);
-          for (let i = 0; i < newData.length && i + offsetSamples < outData.length; i++) {
-            outData[i + offsetSamples] = newData[i];
-          }
-
-          armedTrack.buffer = outBuffer;
           renderTracks();
         };
 
@@ -622,7 +834,6 @@
       }
     });
 
-    // Exportar mix final em WAV (16-bit PCM mono)
     exportBtn.addEventListener("click", () => {
       const activeTracks = tracks.filter(t => shouldTrackPlay(t));
       if (!activeTracks.length) {
@@ -631,13 +842,24 @@
       }
 
       const sr = audioCtx ? audioCtx.sampleRate : 44100;
-      const maxSamples = Math.max(...activeTracks.map(t => t.buffer.length));
-      const mix = new Float32Array(maxSamples);
+      let maxEndSec = 0;
+      activeTracks.forEach(t => {
+        const endSec = Math.max(0, t.offsetSec) + t.buffer.duration;
+        if (endSec > maxEndSec) maxEndSec = endSec;
+      });
+
+      const totalSamples = Math.max(1, Math.ceil(maxEndSec * sr));
+      const mix = new Float32Array(totalSamples);
 
       activeTracks.forEach(t => {
         const data = t.buffer.getChannelData(0);
+        const startSample = Math.round(t.offsetSec * sr);
+
         for (let i = 0; i < data.length; i++) {
-          mix[i] += data[i] * t.volume;
+          const dstIdx = startSample + i;
+          if (dstIdx >= 0 && dstIdx < totalSamples) {
+            mix[dstIdx] += data[i] * t.volume;
+          }
         }
       });
 
@@ -645,7 +867,7 @@
       const url = URL.createObjectURL(wavBlob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "mix-8-pistas.wav";
+      a.download = "mix-8-pistas-alinhado.wav";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     });
